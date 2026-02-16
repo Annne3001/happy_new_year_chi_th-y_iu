@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chúc Mừng Năm Mới 2026</title>
+    <style>
+        :root { --gold: #ffd700; --red: #e60000; --dark-red: #8b0000; }
+        
+        body { 
+            margin: 0; overflow: hidden; background-color: #000; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; font-family: 'Arial', sans-serif;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bg-container {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            z-index: -1; opacity: 0; 
+            transition: opacity 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #000;
+        }
+        .bg-container img {
+            width: 100%; height: 100%;
+            object-fit: contain; 
+            filter: brightness(1.2) saturate(1.2);
+            transform: scale(1.1); 
+            transition: transform 8s ease-out;
+        }
+        .show-bg { opacity: 1 !important; }
+        .show-bg img { transform: scale(1); }
+
+        canvas { 
+            position: fixed; top: 0; left: 0; pointer-events: none; z-index: 5;
+            transition: opacity 2s ease, filter 2s ease;
+        }
+        
+        #petalCanvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 200; display: none; }
+
+        .spotlight { 
+            position: fixed; bottom: -50px; width: 0; height: 0; 
+            border-left: clamp(150px, 25vw, 250px) solid transparent; 
+            border-right: clamp(150px, 25vw, 250px) solid transparent; 
+            border-bottom: 150vh solid rgba(255, 215, 0, 0.3); 
+            filter: blur(80px); opacity: 0; z-index: 4; transform-origin: bottom center;
+        }
+        
+        .light-on { opacity: 1 !important; transition: 3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        #leftLight { left: -10%; animation: sweepLeft 4s infinite alternate ease-in-out, colorShift 6s infinite linear; }
+        #rightLight { right: -10%; animation: sweepRight 4s infinite alternate ease-in-out, colorShift 6s infinite linear; }
+
+        @keyframes colorShift { 0% { filter: blur(80px) hue-rotate(0deg); } 100% { filter: blur(80px) hue-rotate(360deg); } }
+        @keyframes sweepLeft { from { transform: rotate(5deg); } to { transform: rotate(35deg); } }
+        @keyframes sweepRight { from { transform: rotate(-5deg); } to { transform: rotate(-35deg); } }
+
+        .lixi-wrapper { 
+            position: relative; width: 160px; height: 230px; cursor: pointer; 
+            background: url('lixi.jpg') no-repeat center/contain;
+            z-index: 10; 
+            animation: floating 3s infinite ease-in-out, intenseGlow 2s infinite alternate;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .lixi-out { transform: scale(0) rotate(720deg); opacity: 0; }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(5deg); }
+            75% { transform: translateY(-15px) rotate(-5deg); }
+        }
+
+        @keyframes intenseGlow {
+            from { filter: drop-shadow(0 0 10px var(--red)) brightness(1); }
+            to { filter: drop-shadow(0 0 35px var(--gold)) drop-shadow(0 0 10px var(--red)) brightness(1.2); }
+        }
+
+        #countdown { 
+            position: fixed; font-size: clamp(150px, 35vw, 300px); 
+            font-weight: 900; color: var(--gold); text-shadow: 0 0 50px var(--red); 
+            display: none; z-index: 15; font-family: 'Arial Black';
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        .envelope-only {
+            position: fixed; bottom: 12%; left: 50%; 
+            transform: translate(-50%, 100px); 
+            cursor: pointer; z-index: 130; font-size: 80px; 
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0;
+            filter: drop-shadow(0 0 20px var(--gold));
+        }
+
+        .envelope-only.show { 
+            opacity: 1 !important; transform: translate(-50%, 0);
+            animation: finalShake 0.6s infinite 1.2s; 
+        }
+
+        @keyframes finalShake {
+            0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
+            25% { transform: translate(-50%, -8px) rotate(5deg); }
+            75% { transform: translate(-50%, -8px) rotate(-5deg); }
+        }
+
+        .letter-final {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            width: 85%; max-width: 350px; z-index: 150; opacity: 0; 
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .letter-content {
+            background: linear-gradient(135deg, #fffbe6, #ffffff); padding: 40px 20px; 
+            border: 8px double var(--dark-red); border-radius: 20px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<canvas id="petalCanvas"></canvas>
+<div id="leftLight" class="spotlight"></div>
+<div id="rightLight" class="spotlight"></div>
+
+<div class="bg-container" id="bgContainer">
+    <img src="tet.png" alt="Background">
+</div>
+
+<audio id="bgMusic" src="nammoi.mp3" preload="auto"></audio>
+<audio id="sndExplode" src="https://raw.githubusercontent.com/Kuntal-Das/Firework-Simulator/master/sounds/firework-explosion.mp3" preload="auto"></audio>
+
+<div class="lixi-wrapper" id="lixi" onclick="startProcess()"></div>
+<p id="hint" style="position:absolute; bottom:20%; color:var(--gold); font-weight:bold; z-index:11; font-size: 20px; text-shadow: 2px 2px 4px #000;">CHẠM ĐỂ NHẬN LỘC 2026</p>
+<div id="countdown">10</div>
+
+<div class="envelope-only" id="envelope" onclick="openLetter()">🐎</div>
+
+<div class="letter-final" id="finalLetter">
+    <div class="letter-content">
+        <h1 style="color:var(--dark-red); margin:0; font-size: 28px;">Chúc Mừng Năm Mới 2026</h1>
+        <p style="color:var(--red); margin:15px 0; font-size: 20px;">Chúc chị một năm mới đủ đầy yêu thương, đủ mạnh mẽ để vượt qua khó khăn và đủ dịu dàng để tận hưởng từng niềm vui nhỏ.</p>
+        <p style="color:var(--red); margin:15px 0; font-size: 20px;">Mong mọi mục tiêu chị đặt ra trong năm mới đều thành hiện thực, và mọi cố gắng của chị đều được đền đáp xứng đáng. </p>
+        <p style="margin-top: 25px; color: #333; font-style: italic;">Năm mới, em chúc chị một hành trình mới trọn vẹn và đáng nhớ.</p>
+        <p style="font-size: 0.8em; color: #666;">🧧💰🎊HAPPY NEW YEAR🎊💰🧧</p>
+        <p style="font-size: 0.6em; color: #666;">MÃI IU THƯƠNG CHỊ IU</p>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+const pCanvas = document.getElementById('petalCanvas'), pCtx = pCanvas.getContext('2d');
+const sndExplode = document.getElementById('sndExplode'), bgMusic = document.getElementById('bgMusic');
+const countdownEl = document.getElementById('countdown');
+const lights = [document.getElementById('leftLight'), document.getElementById('rightLight')];
+
+let particles = [], fireworks = [], petals = [], mode = 'idle', dispersing = false, hueShift = 0;
+
+const resize = () => { 
+    canvas.width = pCanvas.width = window.innerWidth; 
+    canvas.height = pCanvas.height = window.innerHeight; 
+};
+window.addEventListener('resize', resize); resize();
+
+class Petal {
+    constructor() {
+        this.x = Math.random() * window.innerWidth;
+        this.y = -20;
+        this.size = Math.random() * 7 + 5;
+        this.speedX = Math.random() * 2 - 1;
+        this.speedY = Math.random() * 1.5 + 1;
+        this.color = Math.random() > 0.5 ? "#ffd700" : "#ffb7c5"; 
+        this.angle = Math.random() * 360;
+        this.spin = Math.random() * 2 - 1;
+    }
+    update() {
+        this.y += this.speedY;
+        this.x += Math.sin(this.y / 60) * 1.2;
+        this.angle += this.spin;
+        if (this.y > window.innerHeight) { this.y = -20; this.x = Math.random() * window.innerWidth; }
+    }
+    draw() {
+        pCtx.save();
+        pCtx.translate(this.x, this.y);
+        pCtx.rotate(this.angle * Math.PI / 180);
+        pCtx.fillStyle = this.color;
+        pCtx.beginPath();
+        pCtx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+    }
+}
+
+function petalLoop() {
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(petalLoop);
+}
+
+class MagicParticle {
+    constructor(tx, ty) {
+        this.tx = tx; this.ty = ty;
+        this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+        this.vx = (Math.random()-0.5)*35; this.vy = (Math.random()-0.5)*35;
+        this.acc = 0.12; this.fric = 0.9;
+        this.size = Math.random() * 2 + 1;
+        this.alpha = 1;
+    }
+    update() {
+        if (!dispersing) {
+            this.vx += (this.tx - this.x) * this.acc;
+            this.vy += (this.ty - this.y) * this.acc;
+        } else {
+            this.vy -= Math.random() * 3; this.alpha -= 0.01;
+        }
+        this.vx *= this.fric; this.vy *= this.fric;
+        this.x += this.vx; this.y += this.vy;
+    }
+    draw() {
+        if (this.alpha <= 0) return;
+        ctx.fillStyle = `hsla(${(hueShift + this.x/5) % 360}, 100%, 75%, ${this.alpha})`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+    }
+}
+
+class Firework {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.ty = Math.random() * (canvas.height/2.5) + 50;
+        this.color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+        this.done = false; this.bits = [];
+    }
+    update() {
+        if(dispersing) return;
+        if(this.y > this.ty) {
+            this.y -= 14;
+        } else if(!this.done) {
+            try { sndExplode.cloneNode().play().catch(()=>{}); } catch(e){}
+            for(let i=0; i<80; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 2;
+                this.bits.push({ x: this.x, y: this.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, a: 1 });
+            }
+            this.done = true;
+        }
+        this.bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += 0.15; b.a -= 0.02; });
+    }
+    draw() {
+        this.bits.forEach(b => { if(b.a > 0) { ctx.fillStyle = this.color.replace(')', `, ${b.a})`).replace('hsl', 'hsla'); ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, Math.PI*2); ctx.fill(); } });
+    }
+}
+
+function initText() {
+    ctx.clearRect(0,0, canvas.width, canvas.height);
+    let fSize = window.innerWidth < 600 ? 35 : 85; // Điều chỉnh lại size chữ
+    ctx.font = `900 ${fSize}px Arial`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "white";
+    
+    // VẼ CHỮ 2 DÒNG: Dòng 1 HAPPY NEW YEAR, Dòng 2 2026
+    const lineSpacing = fSize * 1.2;
+    ctx.fillText("HAPPY NEW YEAR", canvas.width/2, canvas.height/2 - lineSpacing/2);
+    ctx.fillText("2026", canvas.width/2, canvas.height/2 + lineSpacing/2);
+
+    const data = ctx.getImageData(0,0, canvas.width, canvas.height).data;
+    particles = [];
+    const step = window.innerWidth < 600 ? 10 : 7;
+    for(let y=0; y<canvas.height; y+=step) {
+        for(let x=0; x<canvas.width; x+=step) {
+            if(data[(y*canvas.width + x)*4 + 3] > 128) particles.push(new MagicParticle(x, y));
+        }
+    }
+}
+
+function loop() {
+    if (dispersing) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    else { ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+
+    if(mode === 'active') {
+        hueShift += 1.5;
+        particles.forEach(p => { p.update(); p.draw(); });
+        if(!dispersing && Math.random() < 0.1) fireworks.push(new Firework());
+        fireworks.forEach((f, i) => { f.update(); f.draw(); if(f.done && f.bits.every(b => b.a <= 0)) fireworks.splice(i, 1); });
+        requestAnimationFrame(loop);
+    }
+}
+
+function startProcess() {
+    bgMusic.play().catch(() => {});
+    document.getElementById('lixi').classList.add('lixi-out');
+    document.getElementById('hint').style.opacity = '0';
+    lights.forEach(l => l.classList.add('light-on'));
+    
+    // Đợi đúng 10 giây trước khi bắt đầu đếm ngược
+    setTimeout(() => {
+        countdownEl.style.display = 'block';
+        let count = 10;
+        let timer = setInterval(() => {
+            count--;
+            if(count >= 0) countdownEl.innerText = count;
+            if(count < 0) {
+                clearInterval(timer); countdownEl.style.display = 'none';
+                mode = 'active'; initText(); loop();
+                setTimeout(() => { 
+                    dispersing = true;
+                    canvas.style.filter = 'blur(20px)';
+                    canvas.style.opacity = '0';
+                    finish(); 
+                }, 7000); 
+            }
+        }, 1000);
+    }, 10000); 
+}
+
+function finish() {
+    lights.forEach(l => l.classList.remove('light-on'));
+    setTimeout(() => {
+        document.getElementById('bgContainer').classList.add('show-bg');
+        setTimeout(() => document.getElementById('envelope').classList.add('show'), 1500);
+    }, 1000);
+}
+
+function openLetter() {
+    pCanvas.style.display = 'block';
+    for(let i=0; i<60; i++) petals.push(new Petal());
+    petalLoop();
+
+    document.getElementById('envelope').style.transform = 'translate(-50%, -50px) scale(0)';
+    document.getElementById('envelope').style.opacity = '0';
+    
+    setTimeout(() => {
+        document.getElementById('envelope').classList.add('hidden');
+        document.getElementById('finalLetter').style.transform = 'translate(-50%, -50%) scale(1)';
+        document.getElementById('finalLetter').style.opacity = '1';
+    }, 600);
+}
+</script>
+</body>
+</html>
